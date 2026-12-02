@@ -1,6 +1,8 @@
 using System.Globalization;
+using MacroDeck.Plugin.Hosting.Integrations.HostApis;
 using MacroDeck.Sdk;
 using MacroDeck.Sdk.Actions;
+using MacroDeck.Sdk.Profiles;
 using MacroDeck.Sdk.Variables;
 using Serilog;
 using WaveLinkBridgeUnofficial.Actions;
@@ -11,15 +13,18 @@ namespace WaveLinkBridgeUnofficial;
 /// <summary>
 /// The plugin's one integration. It owns the <see cref="WaveLinkClient"/> (cheap to construct: no
 /// socket opens until <see cref="InitializeAsync"/>) and declares every action, the eager variables,
-/// and a per-channel volume catalog so Slider widgets bind two-way.
+/// a per-channel volume catalog so Slider widgets bind two-way, and a virtual Soundboard profile with
+/// one button per Wave Link Soundboard sound.
 /// Eager variables are polled by the host; catalog values are pushed while bound.
 /// </summary>
-public sealed class PluginIntegration : IPluginIntegration, IVariableProvider, IAsyncDisposable
+public sealed partial class PluginIntegration : IPluginIntegration, IVariableProvider, IProfileProvider, IAsyncDisposable
 {
 	private readonly WaveLinkClient _client;
 	private readonly ILogger _logger;
+	private readonly IPluginCatalogNotifier? _catalogNotifier;
 	private readonly object _sync = new();
 	private IVariableSink? _sink;
+	private MacroDeck.Sdk.Widgets.IWidgetApi? _widgets;
 	private HashSet<string> _pushedChannelSet = new(StringComparer.OrdinalIgnoreCase);
 	private long _pushBatches;
 	private long _pushValues;
@@ -53,11 +58,16 @@ public sealed class PluginIntegration : IPluginIntegration, IVariableProvider, I
 		return line;
 	}
 
-	public PluginIntegration(ILogger logger)
+	/// <param name="catalogNotifier">Registered by the plugin host; optional so test harnesses that do
+	/// not register it still build the integration. Without it the Soundboard profile only refreshes
+	/// when the host re-reads it on its own.</param>
+	public PluginIntegration(ILogger logger, IPluginCatalogNotifier? catalogNotifier = null)
 	{
 		_logger = logger.ForContext<PluginIntegration>();
+		_catalogNotifier = catalogNotifier;
 		_client = new WaveLinkClient(logger);
 		_client.SnapshotChanged += OnWaveLinkChanged;
+		_client.SoundboardChanged += OnSoundboardChanged;
 		Actions =
 		[
 			new SetChannelVolumeAction(_client, logger),
@@ -68,6 +78,7 @@ public sealed class PluginIntegration : IPluginIntegration, IVariableProvider, I
 			new ToggleChannelFxAction(_client, logger),
 			new SetInputGainAction(_client, logger),
 			new SetOutputAction(_client, logger),
+			new PlaySoundAction(_client, logger),
 			new ShowStatusAction(_client, logger, GetPushDiagnostics),
 		];
 	}
@@ -81,6 +92,11 @@ public sealed class PluginIntegration : IPluginIntegration, IVariableProvider, I
 	public Task InitializeAsync(IIntegrationContext context)
 	{
 		_logger.Information("Initialized.");
+		lock (_sync)
+		{
+			_widgets = context?.Widgets;
+		}
+
 		return _client.StartAsync();
 	}
 
@@ -89,6 +105,7 @@ public sealed class PluginIntegration : IPluginIntegration, IVariableProvider, I
 	public async ValueTask DisposeAsync()
 	{
 		_client.SnapshotChanged -= OnWaveLinkChanged;
+		_client.SoundboardChanged -= OnSoundboardChanged;
 		await _client.DisposeAsync().ConfigureAwait(false);
 		_pushGate.Dispose();
 	}

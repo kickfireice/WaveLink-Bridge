@@ -20,6 +20,11 @@ internal abstract class WaveLinkActionBase(WaveLinkClient client, ILogger logger
 	protected const string OutputParameter = "output";
 	protected const string LevelParameter = "level";
 	protected const string SetAsMainParameter = "setAsMain";
+	protected const string SoundModeParameter = "soundMode";
+	protected const string SoundParameter = "sound";
+	protected const string SoundCategoryParameter = "soundCategory";
+	protected const string PlayMode = "play";
+	protected const string ShuffleMode = "shuffle";
 
 	protected WaveLinkClient Client { get; } = client;
 
@@ -232,6 +237,9 @@ internal abstract class WaveLinkActionBase(WaveLinkClient client, ILogger logger
 		"effect" => ActionResult.Failed(ActionErrorCodes.NotFound, Strings.Errors.EffectNotFound(ex.Value)),
 		"input" => ActionResult.Failed(ActionErrorCodes.NotFound, Strings.Errors.InputNotFound(ex.Value)),
 		"output" => ActionResult.Failed(ActionErrorCodes.NotFound, Strings.Errors.OutputNotFound(ex.Value)),
+		"sound" => ActionResult.Failed(ActionErrorCodes.NotFound, Strings.Errors.SoundNotFound(ex.Value)),
+		"sound-category" => ActionResult.Failed(ActionErrorCodes.NotFound, Strings.Errors.SoundCategoryNotFound(ex.Value)),
+		"soundboard" => ActionResult.Failed(ActionErrorCodes.NotFound, Strings.Errors.SoundboardUnsupported()),
 		_ => ActionResult.Failed(ActionErrorCodes.NotFound, Strings.Errors.NotFound(ex.Value)),
 	};
 

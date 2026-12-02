@@ -262,4 +262,73 @@
   <data name="Status.Recent" xml:space="preserve">
     <value>Recent events:</value>
   </data>
+  <data name="Actions.PlaySound.Name" xml:space="preserve">
+    <value>Play soundboard sound</value>
+  </data>
+  <data name="Actions.PlaySound.Description" xml:space="preserve">
+    <value>Plays a sound from the Wave Link Soundboard, or a random sound out of a category. What a press does to a sound that is already playing follows the sound's playback mode in Wave Link.</value>
+  </data>
+  <data name="Fields.SoundMode.Label" xml:space="preserve">
+    <value>Mode</value>
+  </data>
+  <data name="Fields.SoundMode.Description" xml:space="preserve">
+    <value>Play one chosen sound, or shuffle: let Wave Link pick a random sound out of a category.</value>
+  </data>
+  <data name="Fields.SoundMode.Play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="Fields.SoundMode.Shuffle" xml:space="preserve">
+    <value>Shuffle</value>
+  </data>
+  <data name="Fields.Sound.Label" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="Fields.Sound.Description" xml:space="preserve">
+    <value>The Soundboard sound to play (Play mode). A raw sound id or exact sound name can be typed in.</value>
+  </data>
+  <data name="Fields.SoundCategory.Label" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Fields.SoundCategory.Description" xml:space="preserve">
+    <value>The category a random sound is picked from (Shuffle mode). Defaults to all sounds.</value>
+  </data>
+  <data name="Fields.SoundCategory.All" xml:space="preserve">
+    <value>All sounds</value>
+  </data>
+  <data name="Fields.SoundCategory.Uncategorized" xml:space="preserve">
+    <value>Uncategorized</value>
+  </data>
+  <data name="Errors.SoundNotFound" xml:space="preserve">
+    <value>Sound {value} was not found in the Wave Link Soundboard.</value>
+  </data>
+  <data name="Errors.SoundCategoryNotFound" xml:space="preserve">
+    <value>Soundboard category {value} was not found.</value>
+  </data>
+  <data name="Errors.SoundboardUnsupported" xml:space="preserve">
+    <value>This Wave Link version has no Soundboard. Update Wave Link to a version with the Soundboard.</value>
+  </data>
+  <data name="Widgets.Sound.Name" xml:space="preserve">
+    <value>Soundboard sound</value>
+  </data>
+  <data name="Widgets.Sound.Description" xml:space="preserve">
+    <value>One Wave Link Soundboard sound as a button: shows the sound's name, plays it on press, and counts down the time left while it plays.</value>
+  </data>
+  <data name="Widgets.Sound.SoundDescription" xml:space="preserve">
+    <value>The Soundboard sound this button plays. The button shows its name.</value>
+  </data>
+  <data name="Widgets.Sound.PickSound" xml:space="preserve">
+    <value>Pick a sound</value>
+  </data>
+  <data name="Widgets.Sound.NotFound" xml:space="preserve">
+    <value>Sound not found</value>
+  </data>
+  <data name="Widgets.Sound.NotConnected" xml:space="preserve">
+    <value>Wave Link not connected</value>
+  </data>
+  <data name="Widgets.Sound.Sample" xml:space="preserve">
+    <value>Soundboard sound</value>
+  </data>
+  <data name="Widgets.Sound.NoSounds" xml:space="preserve">
+    <value>No Soundboard sounds found. Is Wave Link running?</value>
+  </data>
 </root>

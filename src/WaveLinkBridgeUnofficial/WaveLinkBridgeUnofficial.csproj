@@ -31,6 +31,11 @@
         <PackageReference Include="MacroDeck.Sdk" />
     </ItemGroup>
 
+    <!-- The Soundboard button renderer and its pixel font are internal; tests check them directly. -->
+    <ItemGroup>
+        <InternalsVisibleTo Include="WaveLinkBridgeUnofficial.Tests" />
+    </ItemGroup>
+
     <!-- The SDK reads the manifest from the content root at startup and resolves the icon path against
          that same root, so both have to land next to the built executable. -->
     <ItemGroup>

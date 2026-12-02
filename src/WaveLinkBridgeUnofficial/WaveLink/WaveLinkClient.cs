@@ -32,7 +32,7 @@ public sealed class WaveLinkNotFoundException(string kind, string value)
 /// Owns the connection, the state cache and the diagnostics surface. All sends go through one gate;
 /// the receive loop is the only reader. Invocations run concurrently, so every member is synchronized.
 /// </summary>
-public sealed class WaveLinkClient : IAsyncDisposable
+public sealed partial class WaveLinkClient : IAsyncDisposable
 {
 	public const string OverallMix = "overall";
 	public const string BothMixes = "both";
@@ -612,6 +612,7 @@ public sealed class WaveLinkClient : IAsyncDisposable
 			builder.AppendLine(CultureInfo.InvariantCulture, $"{snapshot.Channels.Count} channels, {snapshot.Mixes.Count} mixes, {snapshot.Inputs.Count} inputs, {snapshot.Outputs.Count} outputs");
 		}
 
+		builder.AppendLine(SoundboardStatusLine());
 		builder.AppendLine(CultureInfo.InvariantCulture, $"RPC calls: {calls} ({ok} ok, {failed} failed)");
 		builder.AppendLine(CultureInfo.InvariantCulture, $"Connections: {connects}, drops: {drops}");
 		if (since.HasValue)
@@ -1000,6 +1001,10 @@ public sealed class WaveLinkClient : IAsyncDisposable
 			await RefreshAsync(cancellationToken).ConfigureAwait(false);
 			NoteConnect();
 
+			// Soundboard after the connection counts as up: a Wave Link without the Soundboard
+			// answers with an error, which must never fail the connection itself.
+			await BestEffortRefreshSoundsAsync(cancellationToken).ConfigureAwait(false);
+
 			// Freshness traffic runs on its own task: the reader must never await an RPC, because
 			// the reader is the only thing that can dispatch the RPC's response.
 			using var heartbeatCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -1175,6 +1180,11 @@ public sealed class WaveLinkClient : IAsyncDisposable
 		}
 
 		var element = @params.Value;
+		if (TryHandleSoundNotification(method, element))
+		{
+			return;
+		}
+
 		lock (_cacheLock)
 		{
 			if (_snapshot is null)
